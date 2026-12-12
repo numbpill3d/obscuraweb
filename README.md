@@ -26,8 +26,8 @@ Nothing on the site is placeholder or demo data. If a section has no real conten
 ## Submissions
 
 1. Visitors fill in a form on `submit.html`. The site sends the link or image to the review queue without sending visitors to GitHub or requiring an account.
-2. Review the issues labelled **submission**.
-3. Add the **approved** label to publish one. The *publish submission* Action adds it to the data files, commits to `main` (which redeploys the site), replies and closes the issue. If something is wrong with the submission, the Action explains why and removes the label.
+2. Link issues are validated and published automatically. The *publish submission* Action adds valid links to `links-data.js`, commits to `main` (which redeploys the site), replies and closes the issue. Duplicate or unsafe links are rejected with an explanation.
+3. Image issues still need the **approved** label before the Action downloads the image and adds it to the feed.
 4. Close an issue to reject it.
 
 ## Link checks

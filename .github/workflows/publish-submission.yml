@@ -1,11 +1,11 @@
-# Publishes a submission when a curator adds the "approved" label to its issue.
-# Link submissions go into links-data.js; image submissions are downloaded into
-# img/submissions/ and listed in images-data.js. Vercel redeploys from main.
+# Publishes link submissions as soon as a valid GitHub submission arrives.
+# Image submissions stay curator-approved because they add binary files to the
+# repository. Vercel redeploys from main.
 name: publish submission
 
 on:
   issues:
-    types: [labeled]
+    types: [opened, edited, labeled]
 
 permissions:
   contents: write
@@ -18,9 +18,14 @@ concurrency:
 jobs:
   publish:
     if: >-
-      github.event.label.name == 'approved' &&
       contains(github.event.issue.labels.*.name, 'submission') &&
-      github.event.issue.state == 'open'
+      github.event.issue.state == 'open' &&
+      (
+        contains(github.event.issue.labels.*.name, 'link') ||
+        (github.event.action == 'labeled' &&
+         github.event.label.name == 'approved' &&
+         contains(github.event.issue.labels.*.name, 'image'))
+      )
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -63,6 +68,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
         run: |
-          { echo "Couldn't publish this one automatically:"; echo; cat .publish-error 2>/dev/null || echo "unknown error, see the Actions log"; echo; echo "Edit the issue to fix it, then remove and re-add the **approved** label."; } > .publish-comment
+          { echo "Couldn't publish this one automatically:"; echo; cat .publish-error 2>/dev/null || echo "unknown error, see the Actions log"; echo; if [[ "${{ contains(github.event.issue.labels.*.name, 'link') }}" == "true" ]]; then echo "Edit the issue to fix it, then save it again to retry."; else echo "Edit the issue to fix it, then remove and re-add the **approved** label."; fi; } > .publish-comment
           gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file .publish-comment
-          gh issue edit "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --remove-label approved
+          if [[ "${{ contains(github.event.issue.labels.*.name, 'image') }}" == "true" ]]; then gh issue edit "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --remove-label approved; fi

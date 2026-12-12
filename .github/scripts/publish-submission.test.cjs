@@ -8,7 +8,8 @@ const http = require('http');
 const { spawn } = require('child_process');
 
 const SOURCE = path.join(__dirname, 'publish-submission.cjs');
-const DATA = path.resolve(__dirname, '..', '..', 'images-data.js');
+const IMAGE_DATA = path.resolve(__dirname, '..', '..', 'images-data.js');
+const LINK_DATA = path.resolve(__dirname, '..', '..', 'links-data.js');
 function pngOf(width, height) {
     const b = Buffer.alloc(33);
     Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]).copy(b);
@@ -18,11 +19,11 @@ function pngOf(width, height) {
 }
 const PNG = pngOf(88, 31);
 
-function runPublisher(root, body, issue, allowPrivate = true) {
+function runPublisher(root, body, issue, labels = [{ name: 'image' }], allowPrivate = true) {
     return new Promise((resolve, reject) => {
         const child = spawn(process.execPath, [path.join(root, '.github/scripts/publish-submission.cjs')], {
             cwd: root,
-            env: { ...process.env, PUBLISHER_TEST_ALLOW_PRIVATE_HOSTS: allowPrivate ? '1' : '0', ISSUE_NUMBER: String(issue), ISSUE_LABELS: JSON.stringify([{ name: 'image' }]), ISSUE_BODY: body },
+            env: { ...process.env, PUBLISHER_TEST_ALLOW_PRIVATE_HOSTS: allowPrivate ? '1' : '0', ISSUE_NUMBER: String(issue), ISSUE_LABELS: JSON.stringify(labels), ISSUE_BODY: body },
             stdio: ['ignore', 'pipe', 'pipe']
         });
         let stdout = '', stderr = '';
@@ -38,7 +39,8 @@ function makeRoot() {
     fs.mkdirSync(path.join(root, '.github/scripts'), { recursive: true });
     fs.mkdirSync(path.join(root, 'img/submissions'), { recursive: true });
     fs.copyFileSync(SOURCE, path.join(root, '.github/scripts/publish-submission.cjs'));
-    fs.copyFileSync(DATA, path.join(root, 'images-data.js'));
+    fs.copyFileSync(IMAGE_DATA, path.join(root, 'images-data.js'));
+    fs.copyFileSync(LINK_DATA, path.join(root, 'links-data.js'));
     return root;
 }
 
@@ -48,6 +50,16 @@ function body(url) {
         '### The site it belongs to', '', 'https://nolove.neocities.org',
         '### Describe the image', '', 'A test transmission',
         '### Tags', '', 'test, upload'
+    ].join('\n');
+}
+
+function linkBody() {
+    return [
+        '### Site name', '', 'Signal Garden',
+        '### URL', '', 'https://signal-garden.example/',
+        '### What is it?', '', 'A small test site for the directory.',
+        '### Stratum', '', 'art',
+        '### Tags', '', 'netart, test'
     ].join('\n');
 }
 
@@ -105,7 +117,7 @@ async function main() {
         assert.match(wrongSize.stderr, /88x31 or 88x32 pixels \(got 88x33\)/);
         assert.ok(!fs.existsSync(path.join(root, 'img/submissions/issue-1006.png')));
 
-        const blocked = await runPublisher(root, body('http://127.0.0.1:8080/image.png'), 1003, false);
+        const blocked = await runPublisher(root, body('http://127.0.0.1:8080/image.png'), 1003, [{ name: 'image' }], false);
         assert.notEqual(blocked.code, 0);
         assert.match(blocked.stderr, /No image URL/);
 
@@ -115,6 +127,13 @@ async function main() {
         assert.notEqual(broken.code, 0);
         assert.ok(!fs.existsSync(path.join(brokenRoot, 'img/submissions/issue-1005.png')));
         fs.rmSync(brokenRoot, { recursive: true, force: true });
+
+        const link = await runPublisher(root, linkBody(), 1101, [{ name: 'submission' }, { name: 'link' }]);
+        assert.equal(link.code, 0, link.stderr);
+        assert.match(link.stdout, /Added \*\*Signal Garden\*\* to the directory/);
+        const links = fs.readFileSync(path.join(root, 'links-data.js'), 'utf8');
+        assert.match(links, /"name":"Signal Garden"/);
+        assert.match(links, /"issue":1101/);
 
         console.log('submission publisher end-to-end tests passed');
     } finally {

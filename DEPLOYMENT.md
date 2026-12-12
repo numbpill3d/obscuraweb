@@ -106,16 +106,14 @@ server {
 
 ## How Submissions Work
 
-The site has no database. The submission endpoints file GitHub issues for review, and approved ones are written into the site's data files.
+The site has no database. The submission endpoints file GitHub issues, and valid links or approved images are written into the site's data files.
 
 1. A visitor fills in a form on `submit.html`. The site sends links to `/api/submit-link` and images to `/api/submit-image`; the server files the review issue internally.
-2. New submissions get the `submission` label plus `link` or `image`. Review them at **Issues → label: submission**.
-3. To publish one, add the **`approved`** label. `.github/workflows/publish-submission.yml` then:
-   - appends a link to `links-data.js`, or
-   - downloads an image into `img/submissions/` and appends it to `images-data.js`,
-   - commits to `main` (which redeploys the site), comments on the issue and closes it.
-4. If something is wrong (bad URL, image too big, duplicate site), the workflow comments with the reason and removes `approved`. Fix the issue and add the label again.
-5. To reject a submission, close the issue.
+2. New submissions get the `submission` label plus `link` or `image`.
+3. Link submissions publish automatically after URL validation. `.github/workflows/publish-submission.yml` appends the link to `links-data.js`, commits to `main` (which redeploys the site), comments on the issue and closes it.
+4. Image submissions still require the `approved` label; the workflow downloads the image into `img/submissions/` and appends it to `images-data.js`.
+5. If something is wrong (bad URL, image too big, duplicate site), the workflow comments with the reason. Edit a link issue and save it again to retry; fix an image issue and remove/re-add `approved`.
+6. To reject a submission, close the issue.
 
 The workflow needs **Settings → Actions → General → Workflow permissions** set to "Read and write". It needs no other secrets.
 
