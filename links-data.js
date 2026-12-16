@@ -209,5 +209,6 @@ window.UNDERWEB_LINKS = [
     {"name":"Ventusky","url":"https://www.ventusky.com/","cat":"tools","added":"2026-12-12","desc":"Explore animated weather maps for wind, rain, pressure, temperature, and storms around the world.","tags":["weather","map","forecast","visualization"]},
     {"name":"In-The-Sky.org","url":"https://in-the-sky.org/","cat":"tools","added":"2026-12-12","desc":"A practical skywatching guide with searchable events, charts, ephemerides, and planetarium views.","tags":["astronomy","stargazing","science","calendar"]},
     {"name":"Asterank","url":"https://www.asterank.com/","cat":"curiosities","added":"2026-12-12","desc":"A speculative database that ranks asteroids by their estimated scientific and mining value.","tags":["space","asteroids","science","data"]},
-    {"name":"Cameron's World","url":"https://www.cameronsworld.net/","cat":"archives","added":"2026-12-12","desc":"A collage of rescued Geocities fragments that lets the expressive chaos of the old web speak again.","tags":["geocities","oldweb","archive","collage"]}
+    {"name":"Cameron's World","url":"https://www.cameronsworld.net/","cat":"archives","added":"2026-12-12","desc":"A collage of rescued Geocities fragments that lets the expressive chaos of the old web speak again.","tags":["geocities","oldweb","archive","collage"]},
+    {"name":"vivyTV","url":"https://vivyv.com/","cat":"legally-questionable","added":"2026-12-16","desc":"A small anime streaming site I built myself. No ads, no popups, just open and watch.","tags":["anime","streaming","independent"],"issue":48}
 ];
